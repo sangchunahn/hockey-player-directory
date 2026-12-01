@@ -13,6 +13,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "gen:types": "node scripts/gen-types.mjs"
   },
   "dependencies": {
@@ -30,6 +32,7 @@
     "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tanstack/devtools-vite": "latest",
     "@tanstack/router-cli": "^1.167.41",
     "@types/node": "^22.10.2",
