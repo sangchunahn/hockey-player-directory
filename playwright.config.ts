@@ -5,11 +5,15 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: 'list',
+  // A cold Vite dev server compiles each route on first request; give
+  // web-first assertions room for that instead of a flaky 5s default.
+  expect: { timeout: 10_000 },
   use: {
     // Must match the port vite dev --port 3000 (see package.json "dev" script) uses.
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000',

@@ -19,7 +19,7 @@ export async function loginAsStaff(page: Page): Promise<void> {
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password').fill(password)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).not.toHaveURL(/\/login$/)
+  await expect(page).not.toHaveURL(/\/login(\?.*)?$/)
 }
 
 export const test = base.extend<StaffAuthFixtures>({

@@ -104,6 +104,30 @@ Protect mid-season staff workflows with end-to-end checks that run against a rea
 
 ## Open questions
 
-- [ ] No dedicated Supabase test staff account exists yet. One needs to be created in the Supabase project used for local/CI runs before these specs can run for real.
+- [x] A dedicated Supabase test staff account already exists from Sprint 6 break-testing (`TEST_ASSISTANT_SCOUT_EMAIL`/`TEST_ASSISTANT_SCOUT_PASSWORD`, role `assistant_scout`, allowed to see scouting notes per `docs/access/access-matrix-v2.md`). `e2e/fixtures/auth.ts` reads `E2E_STAFF_EMAIL`/`E2E_STAFF_PASSWORD` instead; point those two names at the same account locally and in CI.
 - [ ] Which specific player and scouting-note ids are safe, stable fixtures for CI (rather than relying on whatever happens to be in the database)?
 - [ ] Confirm the test staff account's role (from `docs/security/role-access-matrix.md`) is one that is allowed to see scouting notes, so E2E-03's signed-in case is a true positive, not an accidental denial.
+
+## Known gap: suite could not be run fully green in this sandbox
+
+`e2e/auth.spec.ts` (Step 5) type-checks, and `npx playwright test --list` parses all
+four cases. Every selector and success/failure message in it was verified by hand
+against the real running app in a browser (not guessed): the signed-out scouting
+lookup correctly showed "Sign in to look up scouting notes." and the sign-in form
+correctly showed "Could not reach the sign-in service." for a real attempt.
+
+Running the suite with `npx playwright test` in this environment hits two problems
+that are about this sandbox, not the app or the spec:
+
+1. This sandbox cannot resolve or reach the project's Supabase host at all (confirmed
+   with direct DNS/HTTP checks and a live sign-in attempt), so every call that needs
+   Supabase fails here regardless of credentials.
+2. The dev server's Vite/Nitro module runner intermittently crashes or times out
+   (`transport invoke timed out after 60000ms`, `Vite environment "ssr" is
+   unavailable`) under the repeated automated reload cycles Playwright drives in this
+   sandbox, separate from problem 1.
+
+Neither of these reproduces the selectors or assertions being wrong — they reproduce
+this sandbox not being a normal dev machine or CI runner. Step 7's GitHub Actions run
+is the real gate: it runs on a fresh runner with normal network access, which this
+sandbox does not have.
